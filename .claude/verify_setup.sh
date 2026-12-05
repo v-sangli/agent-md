@@ -348,7 +348,7 @@ run_expect "session_start reports the installed prov from its pointer file" 0 ba
 run_expect "session_start says how to install prov when there is no pointer file" 0 bash -c "printf '{}' | PROV_POINTER=/tmp/verify_prov_none.toml CLAUDE_PROJECT_DIR='$REPO_DIR' bash '$REPO_DIR/.claude/hooks/session_start.sh' | rg -q 'install_prov.sh <release tag>'"
 
 # macOS ships bash 3.2 as /bin/bash: the harness's own scripts use no bash-4-only syntax.
-bash4_hits="$(rg -n --glob '*.sh' --glob '!.claude/skills/superpowers/**' -e 'declare -A|local -A|typeset -A|mapfile|readarray|coproc|;;&' "$REPO_DIR/.claude" "$REPO_DIR/.claude-workflow" || true)"
+bash4_hits="$(rg -n --glob '*.sh' --glob '!.claude/skills/superpowers/**' -e '^\s*((declare|local|typeset) -A|mapfile|readarray|coproc)\b' -e ';;&\s*$' "$REPO_DIR/.claude" "$REPO_DIR/.claude-workflow" || true)"
 if [ -z "$bash4_hits" ]; then
   pass "harness scripts run on bash 3.2 (no associative arrays, mapfile, readarray, coproc, ;;&)"
 else

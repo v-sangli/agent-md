@@ -39,14 +39,20 @@ EOF
 pointer="${PROV_POINTER:-$HOME/.config/prov/install.toml}"
 echo
 if [ -f "$pointer" ]; then
-  declare -A prov
   while IFS=' =' read -r key value; do
-    case "$key" in ''|'#'*) continue ;; esac
-    value="${value#*\"}"; prov[$key]="${value%\"}"
+    value="${value#*\"}"; value="${value%\"}"
+    case "$key" in
+      ref) prov_ref="$value" ;;
+      commit) prov_commit="$value" ;;
+      home) prov_home="$value" ;;
+      bin) prov_bin="$value" ;;
+      skills) prov_skills="$value" ;;
+      usage) prov_usage="$value" ;;
+    esac
   done <"$pointer"
-  echo "PROV: ${prov[ref]} (${prov[commit]:0:7}) at ${prov[home]}"
-  echo "- CLIs prov, prov-journal in ${prov[bin]}; skills: ${prov[skills]}."
-  echo "- Usage: ${prov[usage]}. A run's own env installs prov from ${prov[home]}/packages/prov."
+  echo "PROV: $prov_ref (${prov_commit:0:7}) at $prov_home"
+  echo "- CLIs prov, prov-journal in $prov_bin; skills: $prov_skills."
+  echo "- Usage: $prov_usage. A run's own env installs prov from $prov_home/packages/prov."
 else
   echo "PROV: not installed on this machine (no $pointer)."
   echo "- To install, propose to the user: bash .claude-workflow/install_prov.sh <release tag>"
