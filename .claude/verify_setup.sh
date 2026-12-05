@@ -347,6 +347,15 @@ printf 'home = "/opt/prov"\nref = "prov-v9.9.9"\ncommit = "abcdef0123456789"\nbi
 run_expect "session_start reports the installed prov from its pointer file" 0 bash -c "printf '{}' | PROV_POINTER=/tmp/verify_prov_pointer.toml CLAUDE_PROJECT_DIR='$REPO_DIR' bash '$REPO_DIR/.claude/hooks/session_start.sh' | rg -q '^PROV: prov-v9.9.9 \(abcdef0\) at /opt/prov$'"
 run_expect "session_start says how to install prov when there is no pointer file" 0 bash -c "printf '{}' | PROV_POINTER=/tmp/verify_prov_none.toml CLAUDE_PROJECT_DIR='$REPO_DIR' bash '$REPO_DIR/.claude/hooks/session_start.sh' | rg -q 'install_prov.sh <release tag>'"
 
+# macOS ships bash 3.2 as /bin/bash: the harness's own scripts use no bash-4-only syntax.
+bash4_hits="$(rg -n --glob '*.sh' --glob '!.claude/skills/superpowers/**' -e 'declare -A|local -A|typeset -A|mapfile|readarray|coproc|;;&' "$REPO_DIR/.claude" "$REPO_DIR/.claude-workflow" || true)"
+if [ -z "$bash4_hits" ]; then
+  pass "harness scripts run on bash 3.2 (no associative arrays, mapfile, readarray, coproc, ;;&)"
+else
+  fail "harness scripts use bash-4-only syntax"
+  printf '  %s\n' "$bash4_hits"
+fi
+
 # The workspace journal at session start (ADR 0015): named inside a prov project, or how to create it.
 rm -rf /tmp/verify_prov_ws /tmp/verify_prov_ws_bare && mkdir -p /tmp/verify_prov_ws/journal /tmp/verify_prov_ws_bare
 printf 'project = "ws"\n' | tee /tmp/verify_prov_ws/prov.toml >/tmp/verify_prov_ws_bare/prov.toml
