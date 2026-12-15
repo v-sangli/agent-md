@@ -2,6 +2,7 @@
 
 Status: Accepted (2026-12-15)
 Covers: `.claude/skills/tmux-control/SKILL.md` (Fragile Remote Hosts)
+PR: https://github.com/v-sangli/agent-md/pull/13
 
 ## Context
 
