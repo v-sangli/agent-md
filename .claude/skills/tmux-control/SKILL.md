@@ -30,6 +30,20 @@ Sessions are tagged with `$CLAUDE_CODE_SESSION_ID`; `cleanup` stops only yours. 
 
 Read [references/commands.md](references/commands.md) for command examples.
 
+## Fragile Remote Hosts
+
+Some hosts drop new SSH connections far more often than an established one. Which hosts are
+fragile is a workspace fact: its doc in `~/.agent-docs/` says so. For such a host:
+
+- Every command goes through one persistent local tmux session that holds the ssh connection.
+  Run `tmux ls` first and reuse the host's session; start one only if none exists.
+- Never one-shot `ssh`/`scp`/`rsync`/`sftp` to it from the Bash tool. Copies run inside the
+  session too.
+- If the session's connection is down, reconnect once inside tmux and tell the user. No retry
+  loops.
+- A machine may enforce this with a `PreToolUse` hook in `settings.local.json`; the host names
+  stay there and in `~/.agent-docs/`, never in tracked files.
+
 ## Pane Roles
 
 Use role names that make the workflow obvious:
